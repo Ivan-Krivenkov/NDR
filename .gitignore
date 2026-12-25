@@ -1,0 +1,18 @@
+# Python environments & caches
+.venv/
+venv/
+ndr-research/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Generated runtime logs & heavy pcaps
+data/zeek_output/
+*.pcapng
+!data/pcap/sample_encrypted_traffic.pcap
+
+# OS & IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
