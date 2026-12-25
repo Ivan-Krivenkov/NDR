@@ -1,0 +1,12 @@
+#separator \x09
+#set_separator	,
+#empty_field	(empty)
+#unset_field	-
+#path	conn
+#fields	ts	uid	id.orig_h	id.orig_p	id.resp_h	id.resp_p	proto	service	duration	orig_bytes	resp_bytes	conn_state	orig_pkts	resp_pkts
+#types	time	string	addr	port	addr	port	enum	string	interval	count	count	string	count	count
+1766670000.000000	CBrw013xGh9a1L2kP1	192.168.10.25	51420	140.82.121.4	443	tcp	ssl	0.748000	761	12742	SF	8	13
+1766670001.200000	CC2Bcn2ySl8v9M4nQ2	192.168.10.25	52101	185.220.101.42	443	tcp	ssl	30.602000	1134	1474	SF	12	10
+1766670003.500000	CExf039zIp7x2K8wR3	192.168.10.25	52199	185.220.101.42	8443	tcp	ssl	0.408001	16813	196	SF	18	4
+1766670002.000000	CDoHTn4kCf5p3W9mT4	192.168.10.25	53310	104.16.248.249	443	tcp	ssl	2.320999	5415	7352	SF	22	20
+#close	2026-12-25-18-00-00

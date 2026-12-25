@@ -1,0 +1,12 @@
+#separator \x09
+#set_separator	,
+#empty_field	(empty)
+#unset_field	-
+#path	ssl
+#fields	ts	uid	id.orig_h	id.orig_p	id.resp_h	id.resp_p	version	cipher	curve	server_name	resumed	next_protocol	established	ja4
+#types	time	string	addr	port	addr	port	string	string	string	string	bool	string	bool	string
+1766670000.000000	CBrw013xGh9a1L2kP1	192.168.10.25	51420	140.82.121.4	443	TLSv13	TLS_AES_128_GCM_SHA256	x25519	github.com	F	h2	T	t13d1514h2_8daaf6152771_bc9a4605e104
+1766670001.200000	CC2Bcn2ySl8v9M4nQ2	192.168.10.25	52101	185.220.101.42	443	TLSv12	TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256	x25519	cdn-update-check.net	F	-	T	t12d060500_75418c2fe39f_410f21c4c876
+1766670003.500000	CExf039zIp7x2K8wR3	192.168.10.25	52199	185.220.101.42	8443	TLSv12	TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256	x25519	-	F	-	T	t12i060400_75418c2fe39f_410f21c4c876
+1766670002.000000	CDoHTn4kCf5p3W9mT4	192.168.10.25	53310	104.16.248.249	443	TLSv13	TLS_AES_128_GCM_SHA256	x25519	cloudflare-dns.com	F	h2	T	t13d0707h2_e03a51c75225_221b7ba8578d
+#close	2026-12-25-18-00-00

@@ -1,0 +1,14 @@
+services:
+  zeek-ja4:
+    build:
+      context: ./zeek
+      dockerfile: Dockerfile
+    container_name: ndr-zeek-ja4
+    volumes:
+      - ../data/pcap:/pcap:ro
+      - ../data/zeek_output:/logs
+    working_dir: /logs
+    command: >
+      zeek -C
+      -r /pcap/sample_encrypted_traffic.pcap
+      /usr/local/zeek/share/zeek/site/local.zeek
