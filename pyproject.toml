@@ -1,0 +1,19 @@
+[project]
+name = "ndr-research"
+version = "0.1.0"
+description = "2.2. NDR: Threat Detection in Encrypted Traffic (Metadata, JA4, NFStream, LightGBM & Sequence Models)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "polars>=1.12.0",
+    "pandas>=2.2.0",
+    "pyarrow>=17.0.0",
+    "numpy>=1.26.0",
+    "scikit-learn>=1.5.0",
+    "lightgbm>=4.5.0",
+    "jupyterlab>=4.2.0",
+    "matplotlib>=3.9.0",
+    "nfstream>=6.5.3",
+    "dpkt>=1.9.8",
+    "scapy>=2.6.0",
+]
