@@ -321,3 +321,29 @@ python src/ja4_extractor_dpkt.py
 2. Утверждаем ли стартовый набор семейств угроз на стенде: **C2** (`Sliver`, `Mythic`), **Туннели** (`DoH dnscat2/iodine`, `Chisel/VLESS`), **Эксфильтрация** (HTTPS/DoH чанки и облачные API)?
 3. Какой целевой порог ложных срабатываний фиксируем как основной критерий качества (`TPR` при `FPR <= 0.1%` или `0.01%`)?
 4. На какую конференцию / журнал ориентируем публикацию по итогам Года 1–2?
+
+---
+
+## Обновление: локальный запуск на macOS и первый baseline (26–27.12.2026)
+
+### Что настроено и проверено
+* **Docker + Zeek (JA4):** плагин `FoxIO-LLC/ja4` не собирался в контейнере на Apple Silicon, поэтому в `docker/zeek/Dockerfile` переключились на скриптовый пакет `FoxIO-LLC/ja4-zeek-scripts`. Контейнер `ndr-zeek-ja4` отрабатывает с кодом `0`, в `data/zeek_output/ssl.log` появляются поля `ja4` и `ja4s`.
+* **Python-окружение (`ndr-research`, Python 3.13):** проверены `Polars`, `Pandas`, `NumPy`, `Scikit-Learn`, `NFStream`, `dpkt`, `Scapy` и `LightGBM`. Скрипты `src/ja4_extractor_dpkt.py` и `src/day13_nfstream_quickstart.py` отрабатывают на тестовом дампе.
+* **Датасет Mendeley (`10.17632/xw7r4tt54g.1`):** локально загружен `session_based_dataset.csv` (`1.5G`, добавлен в `.gitignore` через `data/raw/`).
+  * Всего: `610,656` строк, `280` колонок.
+  * Баланс классов (`label`): `1` — `306,329`, `0` — `304,327`.
+  * Колонка `unique_link_mark` (`610,656` уникальных ID) исключена из признаков перед обучением.
+
+### Новые скрипты
+* `src/explore_mendeley.py` — быстрая разведка схемы, числа строк и баланса классов через `Polars`.
+* `src/train_baseline.py` — обучение базового классификатора (`LightGBM`, с запасным переключением на `HistGradientBoostingClassifier`), расчёт метрик и вывод топ-15 признаков. Для совместимости с `Polars 2.x` выбор числовых колонок сделан через `polars.selectors.numeric()`.
+
+### Результаты первого baseline (`LightGBM`, выборка `100,000` строк, split 80/20, `5.7 с`)
+* **ROC-AUC:** `0.99999`
+* **PR-AUC:** `0.99999`
+* **TPR при FPR <= 1%:** `1.00000`
+* **TPR при FPR <= 0.1%:** `0.99850`
+* **Accuracy (порог 0.5):** `0.9987`
+
+### Наблюдение и следующий шаг
+В топ-15 важных признаков кроме таймингов (`Interval_of_arrival_time`, `Time_difference_between_packets`) попали `std_time_to_live`, `min_time_to_live` и признаки `TCP_windows_size_value`. Следующий шаг — обучить модель **без** `TTL` и `TCP window`, чтобы проверить, нет ли переобучения под особенности стенда/ОС (shortcut learning), а затем перейти к полному набору на `610,656` строк.
