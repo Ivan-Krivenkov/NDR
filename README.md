@@ -417,3 +417,6 @@ python src/ja4_extractor_dpkt.py
 | Combo (`jitter 1.5` + `pad 50 Б`) | `0.95667` | `0.38501` | `0.13030` |
 
 Вывод: модель устойчива к растяжению таймингов, но сильно деградирует на строгом пороге `FPR <= 0.1%` даже при небольшом padding, несмотря на сохраняющийся высокий `ROC-AUC`. Результаты сохранены в `models/lgbm_evasion_metrics.json`.
+
+#### Стресс-тест устойчивости к jitter и padding
+![Evasion stress test](reports/figures/evasion_stress_test.png)
