@@ -347,3 +347,16 @@ python src/ja4_extractor_dpkt.py
 
 ### Наблюдение и следующий шаг
 В топ-15 важных признаков кроме таймингов (`Interval_of_arrival_time`, `Time_difference_between_packets`) попали `std_time_to_live`, `min_time_to_live` и признаки `TCP_windows_size_value`. Следующий шаг — обучить модель **без** `TTL` и `TCP window`, чтобы проверить, нет ли переобучения под особенности стенда/ОС (shortcut learning), а затем перейти к полному набору на `610,656` строк.
+
+### Абляционный эксперимент: удаление `TTL` и `TCP window` (`src/train_ablation.py`, 27.12.2026)
+Исключены `106` колонок, содержащих `ttl`, `time_to_live` или `tcp_window` (осталось `172` числовых признака). Сравнение `LightGBM` (split 80/20, `seed=42`):
+
+| Прогон | Строк | Признаков | ROC-AUC | PR-AUC | TPR при FPR <= 1% | TPR при FPR <= 0.1% | Accuracy (0.5) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Baseline (полный набор фичей) | `100,000` | `278` | `0.99999` | `0.99999` | `1.00000` | `0.99850` | `0.9987` |
+| Без `TTL` / `TCP window` | `100,000` | `172` | `0.99996` | `0.99996` | `0.99950` | `0.99390` | `0.9968` |
+| Без `TTL` / `TCP window` (весь датасет) | `610,656` | `172` | `0.99997` | `0.99997` | `0.99946` | `0.99463` | `0.9977` |
+
+* Обучение на всех `610,656` строках заняло `19.1 с` (чтение CSV через `Polars` — `1.3 с`).
+* В топ-15 признаков доминируют межпакетные интервалы (`Interval_of_arrival_time`, `Time_difference_between_packets`) и длины зашифрованных пакетов (`forward_packet_length_enc`, `backward_packet_length_enc`, `max_Length_of_IP_packets`).
+* В топе сохраняются `max_Length_of_TCP_packet_header` и `std_Length_of_TCP_packet_header` — их стоит отдельно проверить на предмет косвенной привязки к стеку ОС.
