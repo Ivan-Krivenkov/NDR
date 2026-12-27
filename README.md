@@ -373,3 +373,31 @@ python src/ja4_extractor_dpkt.py
 * **Accuracy (порог 0.5):** `0.9972`
 
 В топ-15 полностью ушли признаки заголовков и стека ОС; лидируют межпакетные интервалы (`Interval_of_arrival_time`, `Time_difference_between_packets`) и длины/отношения длин пакетов (`forward_packet_length_enc`, `backward_packet_length_ratio`, `max_Length_of_IP_packets`).
+
+### Итоговое сравнение экспериментов (`LightGBM`, split 80/20, `seed=42`)
+
+| Эксперимент | Строк | Признаков | ROC-AUC | PR-AUC | TPR при FPR <= 1% | TPR при FPR <= 0.1% | Accuracy (0.5) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Baseline (с `TTL` и `TCP window`) | `100,000` | `278` | `0.99999` | `0.99999` | `1.00000` | `0.99850` | `0.9987` |
+| Без `TTL` и `TCP window` | `100,000` | `172` | `0.99996` | `0.99996` | `0.99950` | `0.99390` | `0.9968` |
+| Без `TTL` и `TCP window` (весь датасет) | `610,656` | `172` | `0.99997` | `0.99997` | `0.99946` | `0.99463` | `0.9977` |
+| Строгий (без `TTL`, `TCP window`, `header`) | `610,656` | `146` | `0.99996` | `0.99996` | `0.99927` | `0.99363` | `0.9972` |
+
+### Сохранённые артефакты (`src/save_model_and_plots.py`)
+* `models/lgbm_strict.pkl` — обученная строгая модель `LightGBM` (`146` поведенческих признаков, `610,656` строк).
+* `models/lgbm_strict_features.json` — список признаков в нужном порядке.
+* `models/lgbm_strict_metrics.json` — сводка метрик на тестовой выборке (`122,132` сессии).
+
+### Графики (строгая модель, тест: `122,132` сессии)
+
+#### ROC-кривая (линейная и логарифмическая шкала по FPR)
+![ROC curve](reports/figures/roc_curve.png)
+
+#### Precision–Recall кривая
+![PR curve](reports/figures/pr_curve.png)
+
+#### Матрица ошибок
+![Confusion matrix](reports/figures/confusion_matrix.png)
+
+#### Топ-15 важных поведенческих признаков
+![Feature importance](reports/figures/feature_importance_top15.png)
