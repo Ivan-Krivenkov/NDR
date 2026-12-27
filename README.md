@@ -360,3 +360,16 @@ python src/ja4_extractor_dpkt.py
 * Обучение на всех `610,656` строках заняло `19.1 с` (чтение CSV через `Polars` — `1.3 с`).
 * В топ-15 признаков доминируют межпакетные интервалы (`Interval_of_arrival_time`, `Time_difference_between_packets`) и длины зашифрованных пакетов (`forward_packet_length_enc`, `backward_packet_length_enc`, `max_Length_of_IP_packets`).
 * В топе сохраняются `max_Length_of_TCP_packet_header` и `std_Length_of_TCP_packet_header` — их стоит отдельно проверить на предмет косвенной привязки к стеку ОС.
+
+### Строгая абляция: без `TTL`, `TCP window` и длин заголовков (`src/train_ablation_strict.py`, 27.12.2026)
+Исключены `132` колонки (`ttl`, `time_to_live`, `tcp_window`, `header`), осталось `146` поведенческих признаков (тайминги, размеры пакетов/payload и их соотношения).
+
+* **Данные:** `610,656` строк (split 80/20, `seed=42`, тест — `122,132` сессии).
+* **Время обучения `LightGBM`:** `20.1 с` (чтение CSV — `1.5 с`).
+* **ROC-AUC:** `0.99996`
+* **PR-AUC:** `0.99996`
+* **TPR при FPR <= 1%:** `0.99927`
+* **TPR при FPR <= 0.1%:** `0.99363`
+* **Accuracy (порог 0.5):** `0.9972`
+
+В топ-15 полностью ушли признаки заголовков и стека ОС; лидируют межпакетные интервалы (`Interval_of_arrival_time`, `Time_difference_between_packets`) и длины/отношения длин пакетов (`forward_packet_length_enc`, `backward_packet_length_ratio`, `max_Length_of_IP_packets`).
