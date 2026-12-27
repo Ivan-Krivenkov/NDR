@@ -420,3 +420,16 @@ python src/ja4_extractor_dpkt.py
 
 #### Стресс-тест устойчивости к jitter и padding
 ![Evasion stress test](reports/figures/evasion_stress_test.png)
+
+### Модель без абсолютных длин пакетов: тайминги + `ratio` (`src/train_timing_only.py`, 27.12.2026)
+Дополнительно к `132` признакам заголовков/ОС (`TTL`, `TCP window`, `header`) исключены `59` признаков абсолютных длин (`length`, `size`, `byte` без `ratio`). Осталось `87` признаков; обучение `LightGBM` на `610,656` строках заняло `12.6 с`.
+
+| Сценарий | ROC-AUC | PR-AUC | TPR при FPR <= 1% | TPR при FPR <= 0.1% |
+| :--- | :---: | :---: | :---: | :---: |
+| Clean (без абсолютных длин) | `0.99995` | `0.99995` | `0.99904` | `0.99146` |
+| Jitter `x[1.0, 1.2]` | `0.99994` | `0.99994` | `0.99894` | `0.98973` |
+| Jitter `x[1.0, 1.5]` | `0.99991` | `0.99992` | `0.99822` | `0.98702` |
+| Jitter `x[1.0, 2.0]` | `0.99988` | `0.99988` | `0.99740` | `0.98100` |
+
+* **Accuracy (порог 0.5, Clean):** `0.9970` (тест: `122,132` сессии).
+* Артефакты: `models/lgbm_timing_only.pkl`, `models/lgbm_timing_only_features.json`, `models/lgbm_timing_only_metrics.json`.
